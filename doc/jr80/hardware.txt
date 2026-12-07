@@ -1,0 +1,54 @@
+8MHz crystal:
+	Q0 = 4MHz = CK4M (alt CKMP)
+	Q1 = 2MHz = CK2M
+	Q2 = 1MHz = CK1M
+	Q3 = 500KHz = CK0.5M
+FF:	= 250KHz = CK0.25M
+
+4.915MHz crystal:
+	Q0 = 2.4575MHz = CK2.5
+	Q1 = 1.22875MHz = CK1.25
+	Q2 = 614.36KHz = CK0.6
+	Q3 = 307.18KHz = CK0.3
+
+CKMP either CK2.5 or ???
+
+i8253 - all clocks are CK1.25
+	0 = Z80-SIO A
+	1 = Z80-SIO B
+	2 = speaker
+
+Z80-CTC2 0 = CK0.25M
+Z80-CTC2 1 = "AVN"
+Z80-CTC2 2 = "KBINT"
+Z80-CTC2 3 = "DINT" (Disk INT)
+
+SELCKSIO bit 0 only: 0=i8253
+
+i8255 A = PC keyboard (input)
+i8255 B = input
+	D0 = sw0
+	D1 = sw1
+	D2 = sw2
+	D3 = sw3
+	D4 = AS0
+	D5 = AS1
+	D6 = BS0 - 0=inverted data
+	D7 = BS1 - 0=ready?
+i8255 C =  output
+	D0 = ROM/RAM (*) 1=ROM
+	D1 = KBCLKEN (*)
+	D2 = ACDB0   (*)
+	D3 = ACDB1   (*)
+	D4 = BCDB0   (0)
+	D5 = BCDB1   (0)
+	D6 = SPKDAT  (0) - enable output
+	D7 = SPKGATE (0) - enable clock
+	(*) input - pulled up
+
+Video ports:
+	49 = graphics scan address
+	4A = control
+	4B = color/attrs
+	4C = row start counter
+

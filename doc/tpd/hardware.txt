@@ -1,0 +1,78 @@
+8MHz crystal:
+	Q0 = 4MHz (alt CKM)
+	Q1 = 2MHz = CK20
+
+4.915MHz crystal:
+	Q0 = 2.4575MHz = CKM (default)
+	Q1 = 1.22875MHz = CK12
+	Q3 = 307.18KHz = CK03
+
+Z80-PIO1 A = PC Keyboard
+Z80-PIO1 B = dipswitches
+
+i8255 A = ... output
+	D0 = SW3   (0)
+	D1 = SW1   (0)
+	D2 = SW0   (0)
+	D3 = ENNMI (0)
+	D4 = SPKGT (1) - enable speaker clock
+	D5 = SPKDT (0) - enable speaker output
+	D6 = CLOCKB(0) (CKB/CKBS) 0=i8253
+	D7 = RECVB (0) (RxMB/RxLB) (1=current loop)
+i8255 B = ... output (initial BIOS values)
+	D0 = ROM/RAM (0) 1=ROM
+	D1 = KBCLKEN (1)
+	D2 = CLOCKA  (0) (CKA/CKAS) 0=i8253
+	D3 = RECVA   (0) (RxMA/RxLA) (1=current loop)
+	D4 = ACDB0   (0)
+	D5 = ACDB1   (0)
+	D6 = BCDB0   (0)
+	D7 = BCDB1   (0)
+i8255 C = ... input
+	D0 = AS0
+	D1 = ASENS
+	D2 = AS1
+	D3 = DSRA
+	D4 = BS0 - 0=inverted data
+	D5 = BSENS - 1=output
+	D6 = BS1 - 0=ready?
+	D7 = DSRB
+
+Z80-CTC1 0 = CK03 (div by 256) = 1.2KHz
+Z80-CTC1 1 = ch0 TC (div by 120) = 10Hz
+Z80-CTC1 2 = "L2" (not used?)
+Z80-CTC1 3 = "NVIMT"
+
+Z80-CTC2 0 = "L10" (not used?)
+Z80-CTC2 1 = "L11" (not used?)
+Z80-CTC2 2 = 1ch0 TC (1.2KHz)
+Z80-CTC2 3 = "DINT" (Disk INT)
+
+Z80-PIO2 A = parallel I/O? (input, mode 1)
+	input: AS0, AS1, ASENS, DSRA, BS0, BS1, BSENS, DSRB
+	output: ACDB0, ACDB1, BCDB0, BCDB1
+Z80-PIO2 B = parallel I/O? (output, mode 0)
+	input: BS0, BS1, BSENS, DSRB
+	output: BCDB0, BCDB1
+
+i8253 - all clocks are CK12
+	0 = Z80-SIO A
+	1 = Z80-SIO B
+	2 = speaker
+
+i8272
+	ctl port (ext):
+	D0 = MO0
+	D1 = MO1
+	D2 = MO2
+	D3 = MO3
+	D4 = /8 (5) in
+	D5 = /RESET
+	D6 N.C.
+	D7 N.C.
+
+Video ports:
+	60 = graphics scan address
+	62 = control
+	63 = color/attrs
+	64 = top row counter
