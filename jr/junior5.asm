@@ -1111,6 +1111,7 @@ Lfd9c:	ds	512	; floppy buffer?
 
 Lff9c:	ds	1	; flag for kbd char
 	ds	1	; kbd char
+
 Lff9e:	ds	1	; DMA cycle (read/write)
 Lff9f:	ds	1	; fpy command
 Lffa0:	ds	1	; HDS, DS1, DS0

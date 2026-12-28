@@ -765,6 +765,7 @@ Le259:	sspd	savstk
 	lspd	savstk
 	ret
 
+; perform read/write operation
 Le268:	sta	wrflg
 	mov	a,c
 	sta	Lfce6
@@ -1039,7 +1040,7 @@ Le44f:	lda	fdcbuf+0	; HDS:DS1:DS0
 	out	DMA_CTL
 	ei
 	push	b
-	mvi	c,008h
+	mvi	c,9-1
 	call	fdccmd
 	pop	b
 	jc	Le44f
@@ -1144,10 +1145,10 @@ Le61d:	lda	newdrv
 Le624:	lda	fdcbuf+0
 	ani	003h
 	adi	'A'
-	sta	Le633
+	sta	Le631+2
 	call	print
-	db	CR,LF
-Le633:	db	'A$'
+Le631:	db	CR,LF
+	db	'A$'
 	call	Le640
 	rnz
 	xra	a
@@ -1162,7 +1163,7 @@ Le640:	call	print
 
 ; floppy drive SENSE, C=drive num
 fdsens:	di
-	mvi	b,4	; SENSE command
+	mvi	b,004h	; SENSE command
 	call	fdcbeg
 	mov	b,c	; drive select
 	call	fdcout
@@ -1206,7 +1207,7 @@ Le6aa:	call	setmtr
 	xra	a
 	sta	fdcbuf+1
 	mvi	b,007h	; RECALIBRATE command
-	mvi	c,001h
+	mvi	c,2-1
 	call	fdccmd
 	jc	Le6aa
 	ret
@@ -1224,7 +1225,7 @@ seek:	call	setmtr
 	rlc	; half-track, phytrk = logtrk*2
 Le6d1:	mov	m,a	; fdcbuf+1
 Le6d2:	mvi	b,00fh	; SEEK command
-	mvi	c,2
+	mvi	c,3-1
 	call	fdccmd
 	jc	Le6d2
 	mov	a,e
@@ -1498,10 +1499,10 @@ fdcint:	push	psw
 	lxi	h,fdcres
 	ani	010h
 	jnz	Le90f	; FDC still busy... has result...
-	mvi	b,8	; SENSE INTR
+	mvi	b,008h	; SENSE INTR
 	call	fdcout
 	pop	b
-	call	fdcin
+	call	fdcin	; ST0
 	inx	h
 	mov	m,a	; ST0
 	call	fdcin	; ignore PCN
@@ -1509,11 +1510,11 @@ fdcint:	push	psw
 	ani	020h	; SEEK END
 	jz	reti2
 	dcx	h
-	mvi	m,001h	; mark complete
+	mvi	m,1	; mark complete
 	jmp	reti2
 
 ; FDC still busy
-Le90f:	mvi	m,001h
+Le90f:	mvi	m,1
 	mvi	b,7
 Le913:	inx	h
 	call	fdcin
@@ -1528,37 +1529,44 @@ Le920:	dw	Led37	; CON:=TTY:
 Le922:	dw	akbin	; CON:=CRT:
 	dw	rdrin	; CON:=BAT:
 	dw	uc1in	; CON:=UC1
+
 ; console output redirection
 Le928:	dw	Led7b	; CON:=TTY:
 Le92a:	dw	Leebf	; CON:=CRT:
 	dw	lstout	; CON:=BAT:
 	dw	uc1out	; CON:=UC1:
+
 ; reader input redirection
 Le930:	dw	Led37	; RDR:=TTY:
 Le932:	dw	akbin	; RDR:=PTR:
 	dw	Led37	; RDR:=UR1:
 	dw	uc1in	; RDR:=UR2:
+
 ; punch output redirection
 Le938:	dw	Led7b	; PUN:=TTY:
 Le93a:	dw	Leebf	; PUN:=PTP:
 	dw	Led7b	; PUN:=UP1:
 	dw	uc1out	; PUN:=UP2:
+
 ; printer output redirection
 Le940:	dw	Led7b	; LST:=TTY:
 Le942:	dw	Leebf	; LST:=CRT:
 	dw	lptout	; LST:=LPT:
 	dw	uc1out	; LST:=UL1:
+
 ; console input status redirection
 Le948:	dw	Lec51	; CON:=TTY:
 	dw	kbdst	; CON:=CRT:
 	dw	Lec51	; CON:=BAT:
 	dw	uc1st	; CON:=UC1:
+
 ; extension: reader input status redirection
 Le950:	dw	Lec51
 	dw	kbdst
 	dw	Lec51
 	dw	uc1st
 
+; CON: input routine
 conin:	lxi	h,Le920
 Le95b:	lda	iobyte
 Le95e:	rlc
@@ -1939,6 +1947,7 @@ Lebc1:	db	'!@#$%^&*()_+'	; (top row)
 	db	'<>?'
 	db	98h	; PRSC - print screen
 
+; LPT: parallel port, if bit-7 force to space
 lptout:	in	PP_B
 	ani	10000000b	; BS1
 	jrnz	Lec0f	; LPT: not attached
@@ -1988,13 +1997,14 @@ lptint:	push	psw
 	ei
 	reti
 
+; SIO RS232 ports
 uc1st:	lxi	h,bffcnt
 	jmp	Lea9b
 
 Lec51:	lxi	h,affcnt
 	jmp	Lea9b
 
-Lec57:	sta	Lec6f
+Lec57:	sta	Lec69+6
 	cpi	'A'
 	lda	Lfd21
 	jrz	Lec64
@@ -2002,8 +2012,7 @@ Lec57:	sta	Lec6f
 Lec64:	rlc
 	rc
 	call	print
-	db	CR,LF,'SIO/'
-Lec6f:	db	'? ERROR',16h,'$'
+Lec69:	db	CR,LF,'SIO/? ERROR',16h,'$'
 	jmp	ctrlC
 
 arxint:	sspd	rxsav
