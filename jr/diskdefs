@@ -1,0 +1,23 @@
+; Junior[-80] 5" DD SS ST 9x512
+diskdef jr5fm2
+  seclen 512
+  sectrk 9
+  tracks 40
+  blocksize 1024
+  maxdir 64
+  skewtab 0,4,8,3,7,2,6,1,5
+  boottrk 2
+  os 2.2
+end
+
+; Junior[-80] 8" DD SS ST 16x512
+diskdef jr8fm2
+  seclen 512
+  sectrk 16
+  tracks 77
+  blocksize 2048
+  maxdir 128
+  skewtab 0,7,14,5,12,3,10,1,8,15,6,13,4,11,2,9
+  boottrk 2
+  os 2.2
+end
