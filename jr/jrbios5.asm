@@ -441,6 +441,7 @@ sectrn:	mov	a,c
 	lda	drvfmt
 	ora	a
 	jnz	Le860
+	; fmt 0
 	xchg
 	dad	b
 	mov	l,m
@@ -448,7 +449,8 @@ sectrn:	mov	a,c
 
 Le860:	rar
 	jc	Le879
-	lxi	h,Lecf9
+	; fmt 2
+	lxi	h,trn5m2
 	mov	a,c
 	ora	a
 	push	psw
@@ -467,7 +469,8 @@ Le860:	rar
 	mov	l,a
 	ret
 
-Le879:	mvi	e,26	; "16" for 5"?
+	; fmt 1
+Le879:	mvi	e,16	; 26 for 8"
 	mov	a,c
 	ora	a
 	rar
@@ -476,11 +479,11 @@ Le879:	mvi	e,26	; "16" for 5"?
 	xra	a
 Le881:	dcr	c
 	jm	Le890
-	adi	9	; "8" for 5"? need to handle wrap...
+	adi	8	; 9 for 8"
 	cmp	e
 	jc	Le881
 	sub	e
-	inr	a	; +1 for 5" wrap
+	inr	a	; not for 8"
 	jmp	Le881
 	; nop	; keep alignment for 8" (w/o "inr a")
 
@@ -808,14 +811,14 @@ Leb16:	call	msgout
 Leb1c:	call	msgout
 	db	' address mark$'
 Leb2d:	call	msgout
-	db	' ERROR',0dh,0ah,'Continue,Ignore,Retry ? $'
+	db	' ERROR',cr,lf,'Continue,Ignore,Retry ? $'
 	push	b
 	call	conin
 	push	psw
 	mov	c,a
 	call	conout
 	call	msgout
-	db	0dh,0ah,'$'
+	db	cr,lf,'$'
 	pop	psw
 	pop	b
 	ani	11011111b	; toupper
@@ -884,11 +887,11 @@ fpyerr:	lda	bufop
 	ora	a
 	jz	Lebe9
 	call	msgout
-	db	0dh,0ah,'WRITE $'
+	db	cr,lf,'WRITE $'
 	ret
 
 Lebe9:	call	msgout
-	db	0dh,0ah,'READ $'
+	db	cr,lf,'READ $'
 	ret
 
 fpywpe:	call	msgout
@@ -976,42 +979,42 @@ fdp5sd:	db	0	; see DTL
 	dw	dpb5sd
 
 ; DPHs for 4 drives
-dphtab:	dw	Lecdf,0,0,0,dirbuf,0,csv0,alv0
+dphtab:	dw	trn5m0,0,0,0,dirbuf,0,csv0,alv0
 	db	0ffh
-	dw	Lecdf,0,0,0,dirbuf,0,csv1,alv1
+	dw	trn5m0,0,0,0,dirbuf,0,csv1,alv1
 	db	0ffh
-	dw	Lecdf,0,0,0,dirbuf,0,csv2,alv2
+	dw	trn5m0,0,0,0,dirbuf,0,csv2,alv2
 	db	0ffh
-	dw	Lecdf,0,0,0,dirbuf,0,csv3,alv3
+	dw	trn5m0,0,0,0,dirbuf,0,csv3,alv3
 	db	0ffh
 
 ; 5.25" 16x256B sectors
 dpb5dd:	dw	32
 	db	3,07h,1
 	dw	152-1,64-1
-	db	0c0h,0
+	db	11000000b,0
 	dw	16,2
 
 ; 5.25" 16x512B sectors
 dpb5xd:	dw	36
 	db	3,07h,0
 	dw	171-1,64-1
-	db	0c0h,0
+	db	11000000b,0
 	dw	16,2
 
 ; 5.25" SD
 dpb5sd:	dw	16
 	db	3,07h,0
 	dw	72-1,64-1
-	db	0c0h,0
+	db	11000000b,0
 	dw	16,2
 
 	; 16 spt, numbered 1-16
-Lecdf:	db	1,5,9,13,2,6,10,14,3,7,11,15,4,8,12,16
+trn5m0:	db	1,5,9,13,2,6,10,14,3,7,11,15,4,8,12,16
 	db	0,0,0,0,0,0,0,0,0,0
 
 	; 9 spt, numbered 0-8
-Lecf9:	db	0,4,8,3,7,2,6,1,5
+trn5m2:	db	0,4,8,3,7,2,6,1,5
 	db	0,0,0,0,0,0,0
 
 ; FDC completion interrupt
@@ -1927,7 +1930,7 @@ Lf2b7:	di
 	mvi	a,10111101b	; CON:=CRT: RDR:=UR2: PUN:=UP2: LST:=LPT:
 	sta	iobyte
 	call	msgout
-	db	'junior 2.62 ** 59k CP/M 2.2 compatible **',cr,lf,bel,'$'
+	db	'junior 2.62 ** 59k CP/M 2.2 compat 5"  **',cr,lf,bel,'$'
 	jmp	cboot
 
 Lf3b6:	db	5fh,4				; CTCX ch0, plus 070h

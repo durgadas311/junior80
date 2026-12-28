@@ -1450,40 +1450,43 @@ fd5fm0:	db	0
 	db	6
 	dw	dpb5m0
 
+; 5.25" DD SS ST 16x256 152K
 dpb5m1:	dw	32
 	db	3,7,0
 	dw	152-1,64-1
-	db	11000000b,0
+	db	11000000b,0	; space for 64 entries
 	dw	16
 	dw	2
 
-; 5.25" DD SS ST
+; 5.25" DD SS ST 9x512 171K
 dpb5m2:	dw	36
 	db	3,7,0
 	dw	171-1,64-1
-	db	11000000b,0
+	db	11000000b,0	; space for 64 entries
 	dw	16
 	dw	2
 
-; 5.25" DD DS DT
+; 5.25" DD DS DT 9x512 702K
 dpb5mZ:	dw	72
 	db	4,15,0
 	dw	351-1,128-1
-	db	11000000b,0
+	db	11000000b,0	; space for 128 entries
 	dw	64
 	dw	2
 
+; 5.25" SD SS ST 16x128 72K
 dpb5m0:	dw	16
 	db	3,7,0
 	dw	72-1,64-1
-	db	11000000b,0
+	db	11000000b,0	; space for 64 entries
 	dw	16
 	dw	4
 
+; 5.25" DD SS ST 5x1024 190K (why is DSM 200?)
 dpb5m3:	dw	40
 	db	3,7,0
 	dw	200-1,64-1
-	db	11000000b,0
+	db	11000000b,0	; space for 64 entries
 	dw	16
 	dw	2
 

@@ -441,6 +441,7 @@ sectrn:	mov	a,c
 	lda	drvfmt
 	ora	a
 	jnz	Le860
+	; fmt 0
 	xchg
 	dad	b
 	mov	l,m
@@ -448,7 +449,8 @@ sectrn:	mov	a,c
 
 Le860:	rar
 	jc	Le879
-	lxi	h,Lecf9
+	; fmt 2
+	lxi	h,trn8m2
 	mov	a,c
 	ora	a
 	push	psw
@@ -467,7 +469,8 @@ Le860:	rar
 	mov	l,a
 	ret
 
-Le879:	mvi	e,26	; "16" for 5"?
+	; fmt 1
+Le879:	mvi	e,26	; 16 for 5"
 	mov	a,c
 	ora	a
 	rar
@@ -476,7 +479,7 @@ Le879:	mvi	e,26	; "16" for 5"?
 	xra	a
 Le881:	dcr	c
 	jm	Le890
-	adi	9	; "8" for 5"? need to handle wrap...
+	adi	9	; 8 for 5"
 	cmp	e
 	jc	Le881
 	sub	e
@@ -808,14 +811,14 @@ Leb16:	call	msgout
 Leb1c:	call	msgout
 	db	' address mark$'
 Leb2d:	call	msgout
-	db	' ERROR',0dh,0ah,'Continue,Ignore,Retry ? $'
+	db	' ERROR',cr,lf,'Continue,Ignore,Retry ? $'
 	push	b
 	call	conin
 	push	psw
 	mov	c,a
 	call	conout
 	call	msgout
-	db	0dh,0ah,'$'
+	db	cr,lf,'$'
 	pop	psw
 	pop	b
 	ani	11011111b	; toupper
@@ -884,11 +887,11 @@ fpyerr:	lda	bufop
 	ora	a
 	jz	Lebe9
 	call	msgout
-	db	0dh,0ah,'WRITE $'
+	db	cr,lf,'WRITE $'
 	ret
 
 Lebe9:	call	msgout
-	db	0dh,0ah,'READ $'
+	db	cr,lf,'READ $'
 	ret
 
 fpywpe:	call	msgout
@@ -976,42 +979,43 @@ fdp8sd:	db	0	; see DTL
 	dw	dpb8sd
 
 ; DPHs for 4 drives
-dphtab:	dw	Lecdf,0,0,0,dirbuf,0,csv0,alv0
+dphtab:	dw	trn8m0,0,0,0,dirbuf,0,csv0,alv0
 	db	0ffh
-	dw	Lecdf,0,0,0,dirbuf,0,csv1,alv1
+	dw	trn8m0,0,0,0,dirbuf,0,csv1,alv1
 	db	0ffh
-	dw	Lecdf,0,0,0,dirbuf,0,csv2,alv2
+	dw	trn8m0,0,0,0,dirbuf,0,csv2,alv2
 	db	0ffh
-	dw	Lecdf,0,0,0,dirbuf,0,csv3,alv3
+	dw	trn8m0,0,0,0,dirbuf,0,csv3,alv3
 	db	0ffh
 
 ; 8" 26x256B sectors
 dpb8dd:	dw	52
 	db	4,0fh,1
-	dw	242,127
-	db	0c0h,0
+	dw	243-1,128-1
+	db	11000000b,0
 	dw	32,2
 
 ; 8" 16x512B sectors
 dpb8xd:	dw	64
 	db	4,0fh,0
-	dw	299,127
-	db	0c0h,0
+	dw	300-1,128-1
+	db	11000000b,0
 	dw	64,2
 
 ; standard 8" SD SS
 dpb8sd:	dw	26
 	db	3,07h,0
-	dw	242,63
-	db	0c0h,0
+	dw	243-1,64-1
+	db	11000000b,0
 	dw	16,2
 
 	; 26 spt, numbered 1-26
-Lecdf:	db	1,7,13,19,25,5,11,17,23,3,9,15,21,2,8,14,20,26,6
-	db	12,18,24,4,10,16,22
+trn8m0:	db	1,7,13,19,25,5,11,17,23,3,9,15,21,2,8,14
+	db	20,26,6,12,18,24,4,10,16,22
 
 	; 16 spt, numbered 0-15
-Lecf9:	db	0,7,14,5,12,3,10,1,8,15,6,13,4,11,2,9
+trn8m2:	db	0,7,14,5,12,3,10,1,8
+	db	15,6,13,4,11,2,9
 
 ; FDC completion interrupt
 fpyint:	push	psw
