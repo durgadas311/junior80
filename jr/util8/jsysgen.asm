@@ -35,7 +35,7 @@ cmdR	equ	4	; record (sector)
 	dad	d		;; 0109: 19          .
 	mov	a,m		;; 010a: 7e          ~
 	cpi	'j'		;; 010b: fe 6a       .j
-	jnz	L0474		;; 010d: c2 74 04    .t.
+	jnz	os$err		;; 010d: c2 74 04    .t.
 	lxi	d,6	; middle version number
 	dad	d		;; 0113: 19          .
 	mov	a,m		;; 0114: 7e          ~
@@ -48,11 +48,11 @@ cmdR	equ	4	; record (sector)
 	inx	h		;; 0124: 23          #
 	inx	h		;; 0125: 23          #
 	inx	h		;; 0126: 23          #
-	mov	a,m	; suffix 1 (typically blank)
+	mov	a,m	; alt sys? Jr-80?
 	cpi	'3'		;; 0128: fe 33       .3
-	jc	L0474	; < '3' (incl. blank)
+	jc	os$err	; < '3' (incl. blank)
 	cpi	'7'		;; 012d: fe 37       .7
-	jnc	L0474	; >= '7'
+	jnc	os$err	; >= '7'
 	cpi	'5'		;; 0132: fe 35       .5
 	jz	L013d	; == '5'
 	lxi	d,0005eh-3	;; 0137: 11 5b 00    .[.
@@ -242,10 +242,6 @@ L03bb:	call	write		;; 03bb: cd d1 06    ...
 	cmp	c		;; 03d8: b9          .
 	jnz	L03bb		;; 03d9: c2 bb 03    ...
 	; patch area for 5"
-	;	lda	fdcprm	; N
-	;	ora	a
-	;	mvi	c,3
-	;	jz	L03e7
 	nop			;; 03dc: 00          .
 	nop			;; 03dd: 00          .
 	nop			;; 03de: 00          .
@@ -308,7 +304,7 @@ L0432:	call	msgout		;; 0432: cd 17 05    ...
 	ei			;; 0470: fb          .
 	jmp	cpm		;; 0471: c3 00 00    ...
 
-L0474:	call	msgout		;; 0474: cd 17 05    ...
+os$err:	call	msgout		;; 0474: cd 17 05    ...
 	db	CSCR,BEL,'\WRONG SYSTEM, TRY ANOTHER ',21h,'\$'
 	jmp	cpm		;; 0497: c3 00 00    ...
 
@@ -775,10 +771,16 @@ rdadr:	lda	fdcprm+4	; read cmd
 	cmp	m		;; 090d: be          .
 	ret			;; 090e: c9          .
 
+; There are no clear "right" values:
+; TPD 8" BIOS:   SRT=6,  HUT=15, HLT=23
+; Jr. 8" SYSGEN: SRT=4,  HUT=15, HLT=31
+; Jr. 8" BIOS:   does not specify
+; TPD 5" BIOS:   SRT=12, HUT=15, HLT=1
+; Jr. 5" ROM:    SRT=0,  HUT=15, HLT=19
 specif:	di			;; 090f: f3          .
 	mvi	a,003h	; SPECIFY
 	call	fpybeg		;; 0912: cd c7 05    ...
-	mvi	a,04fh	; SRT=4, HRT=15
+	mvi	a,04fh	; SRT=4, HUT=15
 	call	fpyout		;; 0917: cd d0 05    ...
 	mvi	a,03eh	; HLT=31, ND=0
 	call	fpyout		;; 091c: cd d0 05    ...

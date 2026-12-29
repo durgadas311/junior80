@@ -139,8 +139,8 @@ wboote:	jmp	wboot
 	db	((VERS/10) MOD 10)+'0'	; wboote+56
 	db	'/'
 	db	(VERS MOD 10)+'0'
-	db	' '	; wboote+59
-	db	' '	; wboote+60
+	db	'm'	; wboote+59 ; 5" drive indicator
+	db	'A'	; wboote+60 ; 5" 40-track indicator
 	db	0,0
 
 	; 0x42, wboote+63

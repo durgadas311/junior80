@@ -496,14 +496,14 @@ setfmt:	lda	L0556		;; 0637: 3a 56 05    :V.
 	ora	a		;; 063a: b7          .
 	jz	L0651		;; 063b: ca 51 06    .Q.
 	rar			;; 063e: 1f          .
-	lxi	h,26*256-1	;; 063f: 21 ff 19    ...
+	lxi	h,16*256-1	;; 063f: 21 ff 19    ...
 	lxi	d,fdp5fm1	;; 0642: 11 6d 05    .m.
 	jc	setprm		;; 0645: da 57 06    .W.
-	lxi	h,16*512-1	;; 0648: 21 ff 1f    ...
+	lxi	h,9*512-1	;; 0648: 21 ff 1f    ...
 	lxi	d,fdp5fm2	;; 064b: 11 73 05    .s.
 	jmp	setprm		;; 064e: c3 57 06    .W.
 
-L0651:	lxi	h,26*128-1	;; 0651: 21 ff 0c    ...
+L0651:	lxi	h,16*128-1	;; 0651: 21 ff 0c    ...
 	lxi	d,fdp5fm0	;; 0654: 11 79 05    .y.
 setprm:	shld	L055a		;; 0657: 22 5a 05    "Z.
 	lxi	h,fdcprm	;; 065a: 21 67 05    .g.
@@ -757,12 +757,18 @@ rdadr:	lda	fdcprm+4	; read cmd
 	cmp	m		;; 090d: be          .
 	ret			;; 090e: c9          .
 
+; There are no clear "right" values:
+; TPD 8" BIOS:   SRT=6,  HUT=15, HLT=23
+; Jr. 8" SYSGEN: SRT=4,  HUT=15, HLT=31
+; Jr. 8" BIOS:   does not specify
+; TPD 5" BIOS:   SRT=12, HUT=15, HLT=1
+; Jr. 5" ROM:    SRT=0,  HUT=15, HLT=19
 specif:	di			;; 090f: f3          .
 	mvi	a,003h	; SPECIFY
 	call	fpybeg		;; 0912: cd c7 05    ...
-	mvi	a,04fh	; SRT=4, HRT=15
+	mvi	a,08fh	; SRT=8, HUT=15
 	call	fpyout		;; 0917: cd d0 05    ...
-	mvi	a,03eh	; HLT=31, ND=0
+	mvi	a,002h	; HLT=1, ND=0
 	call	fpyout		;; 091c: cd d0 05    ...
 	ei			;; 091f: fb          .
 	xra	a		;; 0920: af          .
