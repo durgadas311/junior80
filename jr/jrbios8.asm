@@ -1840,7 +1840,7 @@ Lf2b7:	di
 	stai
 	mvi	c,ctcx$0
 	mvi	b,002h
-	lxi	h,Lf3b6
+	lxi	h,ctcini
 	outir
 	mvi	a,low Le670
 	out	ctcx$0
@@ -1849,34 +1849,34 @@ Lf2b7:	di
 	outir
 	mvi	c,ctcy$0
 	mvi	b,002h
-	lxi	h,Lf3b6
+	lxi	h,ctcini
 	outir
 	mvi	a,low Le67e	; only top 5 bits used
 	out	ctcy$0
 	mvi	c,ctcy$1
 	mvi	b,002h
 	outir
-	mvi	a,05fh
+	mvi	a,05fh	; counter, rising, TC
 	out	ctcy$2
-	mvi	a,001h
+	mvi	a,001h	; immediate interrupt (CRTC)
 	out	ctcy$2
-	mvi	a,0dfh
+	mvi	a,0dfh	; EI, counter, rising, TC
 	out	ctcy$3
-	mvi	a,001h
+	mvi	a,001h	; immediate interrupt (FDC)
 	out	ctcy$3
-	mvi	b,008h
+	mvi	b,8
 	mvi	c,sio$ac
-	lxi	h,Lf3bd
+	lxi	h,sioini
 	outir
-	mvi	b,00bh
+	mvi	b,11
 	mvi	c,sio$bc
-	lxi	h,Lf3ba
+	lxi	h,sioBi
 	outir
-	mvi	b,003h
+	mvi	b,3
 	mvi	c,pio$ac
-	lxi	h,Lf3c5
+	lxi	h,pioini
 	outir
-	mvi	b,003h
+	mvi	b,3
 	mvi	c,pio$bc
 	outir
 	lxi	h,screen
@@ -1933,29 +1933,35 @@ Lf2b7:	di
 	db	'junior 2.62 ** 59k CP/M 2.2 compatible **',cr,lf,bel,'$'
 	jmp	cboot
 
-Lf3b6:	db	5fh,4				; CTCX ch0, plus 070h
-						; also CTCY ch0, plus 07eh
-	db	5fh,2				; CTCX ch1
-						; also CTCY ch1
+; Same init for CTCX and CTCY:
+; both have ch0 input 1.25MHz, ch1 from ch0 output.
+; ch1 output to SIO serial clocks.
+ctcini:	db	5fh	; counter, rising, TC
+	db	4	; 1.25MHz / 4 = 312.5KHz
+	; intr vec output manually here.
+	; continue on ch 1...
+	db	5fh	; counter, rising, TC
+	db	2	; 312.5KHz / 2 = 156.25KHz, @16X = 9765 baud (+1.7%)
 
 ; Z80-SIO chan B init (fallthrough to chan A)
-Lf3ba:	db	18h	; ch reset
-	db	12h,low Le660		; reg 2 = int vector
+sioBi:	db	18h		; ch reset
+	db	12h,low Le660	; reg 2 = int vector
 ; Z80-SIO chan A init
-Lf3bd:	db	14h,4ch	; reg 4 - 16x, 2st, NP
+sioini:	db	14h,4ch	; reg 4 - 16x, 2st, NP
 	db	15h,0eah ;reg 5 - DTR/RTS, Tx ena
 	db	3,0c1h	; reg 3 - 8b, Rx ena
 	db	1,15h	; reg 1 - INT on all, ext, status/parity effects vector
 
 ; PIO chA ctl - keyboard input
-Lf3c5:	db	7fh		; input, (01xx1111)
+pioini:	db	7fh		; input, (01xx1111)
 	db	low Le680	; vector
 	db	83h		; EI
-; PIO chB ctl - parallel printer port
-Lf3c8:	db	0cfh	; control mode
+	; continue on PIO chB ctl - parallel printer port
+	db	0cfh	; control mode
 	db	80h	; IOOOOOOO
 	db	07h	; no intrs
 ; end of BIOS
+
 	; padding to make a sector deblocking buffer at 'secbuf'
 	;ds	49,0e5h
 	db	0e5h,0e5h,0e5h,0e5h,0e5h,0e5h,0e5h,0e5h,0e5h,0e5h,0e5h,0e5h
@@ -2023,7 +2029,7 @@ fdcbuf:	ds	1	; HDS, DS1, DS0
 	ds	1	; H (side)
 	ds	1	; R (sector)
 	; ...continues...
-curfdp:	ds	1	; N	; current FDP, copied from fdp8sd,...
+curfdp:	ds	1	; N	; current FDP, copied from fdp8sd,et al.
 	ds	1	; EOT
 	ds	1	; GPL
 	ds	1	; DTL (if N==0)
